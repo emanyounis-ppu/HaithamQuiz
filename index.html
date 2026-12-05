@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تحدّي المعرفة - اختبارات متنوعة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#1e3a8a; --bg2:#7c3aed;
+    --card:#ffffff; --text:#1f2937; --muted:#6b7280;
+    --ok:#16a34a; --ok-bg:#dcfce7; --bad:#dc2626; --bad-bg:#fee2e2;
+    --accent:#f59e0b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Cairo',Tahoma,Arial,sans-serif;
+    min-height:100vh;
+    background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    color:var(--text);
+    display:flex;justify-content:center;align-items:flex-start;
+    padding:24px 14px;
+  }
+  .app{width:100%;max-width:720px}
+  .card{background:var(--card);border-radius:20px;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  h1{font-size:2rem;text-align:center;color:var(--bg1);margin-bottom:6px}
+  .sub{text-align:center;color:var(--muted);margin-bottom:22px}
+  label{font-weight:700;display:block;margin-bottom:8px}
+  input[type=text]{
+    width:100%;padding:12px 14px;border:2px solid #e5e7eb;border-radius:12px;
+    font-family:inherit;font-size:1.05rem;outline:none;transition:.2s
+  }
+  input[type=text]:focus{border-color:var(--bg2)}
+  .err{color:var(--bad);font-size:.9rem;min-height:1.4em;margin-top:4px}
+  .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:14px}
+  .cat{
+    border:none;cursor:pointer;border-radius:16px;padding:20px 10px;color:#fff;
+    font-family:inherit;font-size:1.1rem;font-weight:700;transition:transform .15s,box-shadow .15s;
+    display:flex;flex-direction:column;align-items:center;gap:8px
+  }
+  .cat:hover{transform:translateY(-4px);box-shadow:0 10px 20px rgba(0,0,0,.2)}
+  .cat .ico{font-size:2.4rem}
+  .c1{background:linear-gradient(135deg,#0ea5e9,#2563eb)}
+  .c2{background:linear-gradient(135deg,#10b981,#047857)}
+  .c3{background:linear-gradient(135deg,#f97316,#dc2626)}
+  .c4{background:linear-gradient(135deg,#a855f7,#6d28d9)}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+  .badge{background:#eef2ff;color:var(--bg1);padding:6px 12px;border-radius:999px;font-weight:700;font-size:.9rem}
+  .timer{
+    width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:1.3rem;color:#fff;background:var(--ok);transition:background .3s
+  }
+  .timer.warn{background:var(--accent)}
+  .timer.danger{background:var(--bad);animation:pulse .6s infinite alternate}
+  @keyframes pulse{to{transform:scale(1.08)}}
+  .bar{height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-bottom:22px}
+  .bar>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--bg2));transition:width .4s}
+  .question{font-size:1.35rem;font-weight:700;margin-bottom:20px;line-height:1.7}
+  .options{display:grid;gap:12px}
+  .opt{
+    text-align:right;padding:14px 18px;border:2px solid #e5e7eb;border-radius:14px;background:#fff;
+    font-family:inherit;font-size:1.08rem;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:12px
+  }
+  .opt .letter{
+    width:32px;height:32px;flex-shrink:0;border-radius:50%;background:#eef2ff;color:var(--bg1);
+    display:flex;align-items:center;justify-content:center;font-weight:800
+  }
+  .opt:hover:not(:disabled){border-color:var(--bg2);background:#faf5ff}
+  .opt:disabled{cursor:default}
+  .opt.correct{border-color:var(--ok);background:var(--ok-bg)}
+  .opt.correct .letter{background:var(--ok);color:#fff}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.wrong .letter{background:var(--bad);color:#fff}
+  .feedback{margin-top:18px;padding:12px 16px;border-radius:12px;font-weight:700;display:none}
+  .feedback.ok{display:block;background:var(--ok-bg);color:var(--ok)}
+  .feedback.bad{display:block;background:var(--bad-bg);color:var(--bad)}
+  .btn{
+    border:none;cursor:pointer;border-radius:12px;padding:12px 24px;font-family:inherit;font-size:1.05rem;
+    font-weight:700;color:#fff;background:linear-gradient(135deg,var(--bg1),var(--bg2));transition:.15s
+  }
+  .btn:hover{opacity:.9;transform:translateY(-2px)}
+  .btn.light{background:#eef2ff;color:var(--bg1)}
+  .actions{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+  .next-wrap{text-align:left;margin-top:18px;display:none}
+  .score-circle{
+    width:160px;height:160px;border-radius:50%;margin:10px auto 16px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.2)
+  }
+  .score-circle .num{font-size:3rem;font-weight:800;line-height:1}
+  .score-circle .of{font-size:1rem;opacity:.9}
+  .grade{text-align:center;font-size:1.5rem;font-weight:800;margin-bottom:4px}
+  .msg{text-align:center;color:var(--muted);margin-bottom:10px}
+  .stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+  .stat{background:#f9fafb;border-radius:12px;padding:8px 16px;text-align:center}
+  .stat b{display:block;font-size:1.3rem}
+  .review{margin-top:20px}
+  .review h3{margin-bottom:12px;color:var(--bg1)}
+  .rv{border-right:5px solid var(--bad);background:#fafafa;border-radius:10px;padding:12px 14px;margin-bottom:10px}
+  .rv .q{font-weight:700;margin-bottom:6px}
+  .rv .a{font-size:.95rem}
+  .rv .a span.y{color:var(--bad);font-weight:700}
+  .rv .a span.c{color:var(--ok);font-weight:700}
+  .perfect{text-align:center;background:var(--ok-bg);color:var(--ok);padding:14px;border-radius:12px;font-weight:700}
+  .hidden{display:none}
+  footer{text-align:center;color:#e0e7ff;margin-top:14px;font-size:.85rem}
+  @media(max-width:480px){.card{padding:20px}h1{font-size:1.6rem}.question{font-size:1.15rem}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- شاشة البداية -->
+  <section id="start" class="card">
+    <h1>🧠 تحدّي المعرفة</h1>
+    <p class="sub">اختر فئة وأجب عن 10 أسئلة، لكل سؤال 20 ثانية فقط!</p>
+    <label for="name">اكتب اسمك:</label>
+    <input type="text" id="name" placeholder="مثلاً: أحمد محمد" maxlength="40">
+    <div class="err" id="nameErr"></div>
+    <label style="margin-top:8px">اختر الفئة:</label>
+    <div class="cats">
+      <button class="cat c1" data-cat="general"><span class="ico">🌍</span>معلومات عامة</button>
+      <button class="cat c2" data-cat="religion"><span class="ico">🕌</span>أسئلة دينية</button>
+      <button class="cat c3" data-cat="football"><span class="ico">⚽</span>كرة القدم</button>
+      <button class="cat c4" data-cat="science"><span class="ico">🔬</span>علوم وجغرافيا</button>
+    </div>
+  </section>
+
+  <!-- شاشة الأسئلة -->
+  <section id="quiz" class="card hidden">
+    <div class="top">
+      <span class="badge" id="catName"></span>
+      <span class="badge" id="counter"></span>
+      <div class="timer" id="timer">20</div>
+    </div>
+    <div class="bar"><div id="progress" style="width:0%"></div></div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="next-wrap" id="nextWrap"><button class="btn" id="nextBtn">التالي ←</button></div>
+  </section>
+
+  <!-- شاشة النتيجة -->
+  <section id="result" class="card hidden">
+    <h1 id="resTitle"></h1>
+    <div class="score-circle" id="scoreCircle"><span class="num" id="scoreNum"></span><span class="of">من 10</span></div>
+    <div class="grade" id="grade"></div>
+    <p class="msg" id="msg"></p>
+    <div class="stats">
+      <div class="stat"><b id="sOk" style="color:var(--ok)"></b>صحيحة</div>
+      <div class="stat"><b id="sBad" style="color:var(--bad)"></b>خاطئة</div>
+      <div class="stat"><b id="sTime" style="color:var(--accent)"></b>انتهى وقتها</div>
+    </div>
+    <div class="review" id="review"></div>
+    <div class="actions">
+      <button class="btn" id="againBtn">🔄 أعد نفس الفئة</button>
+      <button class="btn light" id="homeBtn">🏠 اختر فئة أخرى</button>
+    </div>
+  </section>
+
+  <footer>تطبيق تحدّي المعرفة</footer>
+</div>
+
+<script>
+// ====== بنك الأسئلة ======
+// كل سؤال: [نص السؤال, [الإجابة الصحيحة, خطأ, خطأ, خطأ]]
+// (الإجابة الصحيحة دائماً الأولى هنا، والتطبيق يخلط الخيارات تلقائياً)
+const BANK = {
+  general: { title: "معلومات عامة 🌍", q: [
+    ["ما هي عاصمة فلسطين؟", ["القدس","نابلس","غزة","الخليل"]],
+    ["ما هي عاصمة اليابان؟", ["طوكيو","بكين","سيول","أوساكا"]],
+    ["ما هو أكبر محيط في العالم؟", ["المحيط الهادئ","المحيط الأطلسي","المحيط الهندي","المحيط المتجمد الشمالي"]],
+    ["كم عدد أيام السنة الكبيسة؟", ["366","365","364","360"]],
+    ["كم عدد قارات العالم؟", ["7","5","6","8"]],
+    ["ما هي أكبر دولة عربية من حيث المساحة؟", ["الجزائر","السعودية","مصر","السودان"]],
+    ["من هو مخترع الهاتف؟", ["ألكسندر غراهام بيل","توماس إديسون","نيوتن","ماركوني"]],
+    ["كم عدد أضلاع الشكل السداسي؟", ["6","5","7","8"]],
+    ["ما هو أسرع حيوان بري؟", ["الفهد","الأسد","الحصان","الغزال"]],
+    ["ما هي أصغر دولة في العالم؟", ["الفاتيكان","موناكو","البحرين","مالطا"]],
+    ["كم ثانية في الساعة الواحدة؟", ["3600","600","1000","6000"]],
+    ["ما هي عملة اليابان؟", ["الين","اليوان","الوون","الروبية"]],
+    ["ما هي أعلى قمة جبل في العالم؟", ["إيفرست","كليمنجارو","مون بلان","الألب"]],
+    ["في أي قارة تقع مصر؟", ["أفريقيا","آسيا","أوروبا","أستراليا"]],
+    ["من هو مؤلف رواية «البؤساء»؟", ["فيكتور هوغو","شكسبير","تولستوي","نجيب محفوظ"]],
+    ["ما هي عاصمة تركيا؟", ["أنقرة","إسطنبول","إزمير","أنطاليا"]],
+    ["كم عدد ألوان قوس قزح؟", ["7","5","6","9"]],
+    ["ما المدينة التي تُلقّب بـ«مدينة الضباب»؟", ["لندن","باريس","موسكو","روما"]],
+    ["أي دولة تُلقّب بـ«بلد المليون شهيد»؟", ["الجزائر","العراق","ليبيا","تونس"]],
+    ["ما الحيوان الملقب بـ«سفينة الصحراء»؟", ["الجمل","الحصان","الفيل","الحمار"]],
+    ["ما هي عاصمة كندا؟", ["أوتاوا","تورنتو","مونتريال","فانكوفر"]],
+    ["ما هو أطول برج في العالم؟", ["برج خليفة","برج إيفل","برج المملكة","برج القاهرة"]],
+    ["ما هي عاصمة الأردن؟", ["عمّان","إربد","الزرقاء","العقبة"]],
+    ["كم عدد أشهر السنة الهجرية؟", ["12","10","11","13"]],
+    ["ما هو الحيوان الذي يُلقّب بـ«ملك الغابة»؟", ["الأسد","النمر","الفيل","الذئب"]]
+  ]},
+  religion: { title: "أسئلة دينية 🕌", q: [
+    ["كم عدد سور القرآن الكريم؟", ["114","110","120","100"]],
+    ["ما هي أطول سورة في القرآن الكريم؟", ["البقرة","آل عمران","النساء","الكهف"]],
+    ["ما هي أقصر سورة في القرآن الكريم؟", ["الكوثر","الإخلاص","العصر","الناس"]],
+    ["كم عدد أركان الإسلام؟", ["5","6","4","7"]],
+    ["كم عدد أركان الإيمان؟", ["6","5","4","7"]],
+    ["من هو أول من أسلم من الرجال؟", ["أبو بكر الصديق","عمر بن الخطاب","عثمان بن عفان","علي بن أبي طالب"]],
+    ["في أي شهر نزل القرآن الكريم؟", ["رمضان","شعبان","رجب","محرم"]],
+    ["ما هي السورة التي لا تبدأ بالبسملة؟", ["التوبة","الفاتحة","الأنفال","يس"]],
+    ["كم عدد الصلوات المفروضة في اليوم؟", ["5","3","4","6"]],
+    ["ما هو أول مسجد بُني في الإسلام؟", ["مسجد قباء","المسجد النبوي","المسجد الحرام","المسجد الأقصى"]],
+    ["ما هي أولى القبلتين؟", ["المسجد الأقصى","المسجد الحرام","المسجد النبوي","مسجد قباء"]],
+    ["من هو النبي الذي ابتلعه الحوت؟", ["يونس","موسى","نوح","إبراهيم"]],
+    ["من هو النبي الذي رفع قواعد الكعبة مع ابنه إسماعيل؟", ["إبراهيم","نوح","آدم","موسى"]],
+    ["كم عدد ركعات صلاة الفجر؟", ["2","3","4","1"]],
+    ["ما اسم أم النبي محمد ﷺ؟", ["آمنة بنت وهب","خديجة بنت خويلد","حليمة السعدية","فاطمة الزهراء"]],
+    ["في أي مدينة وُلد النبي محمد ﷺ؟", ["مكة المكرمة","المدينة المنورة","الطائف","القدس"]],
+    ["ما هي السورة التي تعدل ثلث القرآن؟", ["الإخلاص","الفاتحة","الملك","الكوثر"]],
+    ["من هو الصحابي الملقب بـ«الفاروق»؟", ["عمر بن الخطاب","أبو بكر الصديق","خالد بن الوليد","علي بن أبي طالب"]],
+    ["من هو الصحابي الملقب بـ«ذي النورين»؟", ["عثمان بن عفان","علي بن أبي طالب","عمر بن الخطاب","الزبير بن العوام"]],
+    ["ما هي أول غزوة كبرى في الإسلام؟", ["بدر","أحد","الخندق","تبوك"]],
+    ["من هو النبي الملقب بـ«كليم الله»؟", ["موسى","عيسى","إبراهيم","محمد ﷺ"]],
+    ["كم عدد الأنبياء والرسل المذكورين بالاسم في القرآن؟", ["25","20","30","15"]],
+    ["ما هي السورة التي سُمّيت باسم امرأة؟", ["مريم","النساء","المجادلة","الممتحنة"]],
+    ["من هو مؤذن الرسول ﷺ؟", ["بلال بن رباح","أبو هريرة","سلمان الفارسي","أنس بن مالك"]],
+    ["من هو النبي الذي أرسله الله إلى قوم ثمود ومعجزته الناقة؟", ["صالح","هود","شعيب","لوط"]]
+  ]},
+  football: { title: "كرة القدم ⚽", q: [
+    ["كم عدد لاعبي الفريق الواحد داخل الملعب؟", ["11","10","9","12"]],
+    ["كم مدة المباراة الأصلية بدون وقت إضافي؟", ["90 دقيقة","80 دقيقة","100 دقيقة","60 دقيقة"]],
+    ["كم مدة الشوط الواحد في المباراة؟", ["45 دقيقة","40 دقيقة","30 دقيقة","50 دقيقة"]],
+    ["أين أُقيمت بطولة كأس العالم 2022؟", ["قطر","روسيا","البرازيل","السعودية"]],
+    ["أي منتخب فاز بكأس العالم 2022؟", ["الأرجنتين","فرنسا","البرازيل","كرواتيا"]],
+    ["أي منتخب فاز بكأس العالم 2018؟", ["فرنسا","كرواتيا","ألمانيا","إسبانيا"]],
+    ["كم مرة فازت البرازيل بكأس العالم حتى عام 2022؟", ["5 مرات","4 مرات","3 مرات","6 مرات"]],
+    ["أين أُقيمت بطولة كأس العالم 2026؟", ["أمريكا وكندا والمكسيك","إنجلترا","المغرب","أستراليا"]],
+    ["أي لاعب يُلقّب بـ«البرغوث»؟", ["ليونيل ميسي","نيمار","مودريتش","محمد صلاح"]],
+    ["كل كم سنة تُقام بطولة كأس العالم؟", ["كل 4 سنوات","كل سنتين","كل 3 سنوات","كل 5 سنوات"]],
+    ["ما لون البطاقة التي تعني طرد اللاعب؟", ["الحمراء","الصفراء","الخضراء","الزرقاء"]],
+    ["من أي دولة اللاعب كريستيانو رونالدو؟", ["البرتغال","إسبانيا","البرازيل","إيطاليا"]],
+    ["لأي منتخب يلعب محمد صلاح؟", ["مصر","تونس","المغرب","الجزائر"]],
+    ["في أي سنة أُقيمت أول بطولة لكأس العالم؟", ["1930","1950","1920","1940"]],
+    ["أي نادٍ يُلقّب بـ«الملكي»؟", ["ريال مدريد","برشلونة","مانشستر يونايتد","يوفنتوس"]],
+    ["في أي دولة يقع نادي برشلونة؟", ["إسبانيا","إيطاليا","البرتغال","فرنسا"]],
+    ["كم تبعد نقطة ركلة الجزاء عن خط المرمى؟", ["11 متراً","9 أمتار","16 متراً","5 أمتار"]],
+    ["ما هو أول منتخب عربي وأفريقي يصل إلى نصف نهائي كأس العالم؟", ["المغرب","مصر","السعودية","تونس"]],
+    ["ما اسم ملعب نادي ريال مدريد؟", ["سانتياغو برنابيو","كامب نو","أولد ترافورد","سان سيرو"]],
+    ["ما اسم ملعب نادي برشلونة؟", ["كامب نو","سانتياغو برنابيو","أنفيلد","ألاينز أرينا"]],
+    ["ماذا يُحتسب إذا أخرج المدافع الكرة من خط مرماه؟", ["ركلة ركنية","ركلة مرمى","رمية تماس","ركلة جزاء"]],
+    ["من أي دولة اللاعب الأسطوري بيليه؟", ["البرازيل","الأرجنتين","البرتغال","الأوروغواي"]],
+    ["أين أُقيمت بطولة كأس العالم 2010؟", ["جنوب أفريقيا","ألمانيا","البرازيل","اليابان"]],
+    ["ما هو لقب المنتخب الفلسطيني لكرة القدم؟", ["الفدائي","النشامى","الأخضر","نسور قرطاج"]],
+    ["ما هو النادي الأكثر فوزاً بدوري أبطال أوروبا؟", ["ريال مدريد","برشلونة","بايرن ميونخ","ليفربول"]]
+  ]},
+  science: { title: "علوم وجغرافيا 🔬", q: [
+    ["ما هو أكبر كوكب في المجموعة الشمسية؟", ["المشتري","زحل","الأرض","نبتون"]],
+    ["ما هو أقرب كوكب إلى الشمس؟", ["عطارد","الزهرة","المريخ","الأرض"]],
+    ["ما الكوكب الملقب بـ«الكوكب الأحمر»؟", ["المريخ","المشتري","الزهرة","عطارد"]],
+    ["كم عدد كواكب المجموعة الشمسية؟", ["8","9","7","10"]],
+    ["ما هي الصيغة الكيميائية للماء؟", ["H₂O","CO₂","O₂","NaCl"]],
+    ["عند أي درجة حرارة يغلي الماء عند مستوى سطح البحر؟", ["100 درجة مئوية","90 درجة مئوية","50 درجة مئوية","120 درجة مئوية"]],
+    ["ما العضو الذي يضخ الدم في جسم الإنسان؟", ["القلب","الرئتان","الكبد","الكلية"]],
+    ["كم عدد عظام جسم الإنسان البالغ؟", ["206","300","180","250"]],
+    ["ما هو أكبر عضو في جسم الإنسان؟", ["الجلد","الكبد","القلب","الدماغ"]],
+    ["كم عدد أسنان الإنسان البالغ؟", ["32","28","30","36"]],
+    ["ما هي أكبر صحراء حارة في العالم؟", ["الصحراء الكبرى","صحراء الربع الخالي","صحراء غوبي","صحراء كالاهاري"]],
+    ["ما هي أكبر قارة في العالم؟", ["آسيا","أفريقيا","أوروبا","أمريكا الشمالية"]],
+    ["ما هي أخفض نقطة على سطح اليابسة؟", ["البحر الميت","بحيرة طبريا","وادي الموت","بحر قزوين"]],
+    ["أين تقع أعمق نقطة في محيطات العالم؟", ["خندق ماريانا","البحر الأحمر","خليج المكسيك","البحر المتوسط"]],
+    ["ما هي وحدة قياس القوة؟", ["النيوتن","الواط","الجول","الفولت"]],
+    ["ما الغاز الذي تطلقه النباتات أثناء عملية البناء الضوئي؟", ["الأكسجين","ثاني أكسيد الكربون","النيتروجين","الهيدروجين"]],
+    ["ما هو الغاز الأكثر نسبة في الهواء الجوي؟", ["النيتروجين","الأكسجين","ثاني أكسيد الكربون","الهيليوم"]],
+    ["أي من هذه الحيوانات من الثدييات ويستطيع الطيران؟", ["الخفاش","النسر","البطريق","الببغاء"]],
+    ["كم تبلغ سرعة الضوء تقريباً؟", ["300 ألف كم/ثانية","300 كم/ثانية","3 آلاف كم/ثانية","30 مليون كم/ثانية"]],
+    ["ما هو المعدن الذي يكون سائلاً في درجة حرارة الغرفة؟", ["الزئبق","الحديد","النحاس","الألمنيوم"]],
+    ["ما هي أطول سلسلة جبلية على اليابسة في العالم؟", ["جبال الأنديز","جبال الهيمالايا","جبال الألب","جبال الأطلس"]],
+    ["ما النهر الذي يجري في العراق مع نهر دجلة؟", ["الفرات","النيل","الأردن","العاصي"]],
+    ["إلى أي نصفين يقسم خط الاستواء الكرة الأرضية؟", ["شمالي وجنوبي","شرقي وغربي","علوي وسفلي","حار وبارد"]],
+    ["أي جزء من النبات يمتص الماء من التربة؟", ["الجذور","الأوراق","الأزهار","الثمار"]],
+    ["حول ماذا يدور القمر؟", ["الأرض","الشمس","المريخ","المشتري"]]
+  ]}
+};
+
+const QUESTIONS_PER_QUIZ = 10;
+const TIME_PER_QUESTION = 20; // بالثواني
+const LETTERS = ["أ","ب","ج","د"];
+
+// ====== الحالة ======
+let player = "", catKey = "", quiz = [], idx = 0, answers = [], timerId = null, timeLeft = 0;
+
+const $ = id => document.getElementById(id);
+const show = id => ["start","quiz","result"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ====== بدء الاختبار ======
+document.querySelectorAll(".cat").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const n = $("name").value.trim();
+    if(!n){ $("nameErr").textContent = "⚠️ من فضلك اكتب اسمك أولاً"; $("name").focus(); return; }
+    $("nameErr").textContent = "";
+    player = n;
+    startQuiz(btn.dataset.cat);
+  });
+});
+$("name").addEventListener("input", () => $("nameErr").textContent = "");
+
+function startQuiz(key){
+  catKey = key;
+  quiz = shuffle(BANK[key].q).slice(0, QUESTIONS_PER_QUIZ).map(([text, opts]) => ({
+    text, correct: opts[0], options: shuffle(opts)
+  }));
+  idx = 0; answers = [];
+  $("catName").textContent = BANK[key].title;
+  show("quiz");
+  renderQuestion();
+}
+
+// ====== عرض السؤال ======
+function renderQuestion(){
+  const q = quiz[idx];
+  $("counter").textContent = `السؤال ${idx + 1} من ${quiz.length}`;
+  $("progress").style.width = `${(idx / quiz.length) * 100}%`;
+  $("question").textContent = q.text;
+  $("feedback").className = "feedback";
+  $("nextWrap").style.display = "none";
+  const box = $("options");
+  box.innerHTML = "";
+  q.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = `<span class="letter">${LETTERS[i]}</span><span></span>`;
+    b.lastChild.textContent = opt;
+    b.addEventListener("click", () => choose(opt));
+    box.appendChild(b);
+  });
+  startTimer();
+}
+
+// ====== المؤقت ======
+function startTimer(){
+  clearInterval(timerId);
+  timeLeft = TIME_PER_QUESTION;
+  updateTimer();
+  timerId = setInterval(() => {
+    timeLeft--;
+    updateTimer();
+    if(timeLeft <= 0){ clearInterval(timerId); choose(null); }
+  }, 1000);
+}
+function updateTimer(){
+  const t = $("timer");
+  t.textContent = timeLeft;
+  t.className = "timer" + (timeLeft <= 5 ? " danger" : timeLeft <= 10 ? " warn" : "");
+}
+
+// ====== اختيار الإجابة ======
+function choose(selected){
+  clearInterval(timerId);
+  const q = quiz[idx];
+  const isCorrect = selected === q.correct;
+  answers.push({ q: q.text, selected, correct: q.correct, isCorrect, timeout: selected === null });
+
+  document.querySelectorAll(".opt").forEach(b => {
+    b.disabled = true;
+    const val = b.lastChild.textContent;
+    if(val === q.correct) b.classList.add("correct");
+    else if(val === selected) b.classList.add("wrong");
+  });
+
+  const fb = $("feedback");
+  if(isCorrect){ fb.className = "feedback ok"; fb.textContent = "✅ إجابة صحيحة! أحسنت"; }
+  else if(selected === null){ fb.className = "feedback bad"; fb.textContent = `⏰ انتهى الوقت! الإجابة الصحيحة: ${q.correct}`; }
+  else { fb.className = "feedback bad"; fb.textContent = `❌ إجابة خاطئة. الإجابة الصحيحة: ${q.correct}`; }
+
+  $("nextBtn").textContent = idx === quiz.length - 1 ? "عرض النتيجة 🏁" : "التالي ←";
+  $("nextWrap").style.display = "block";
+}
+
+$("nextBtn").addEventListener("click", () => {
+  idx++;
+  if(idx < quiz.length) renderQuestion();
+  else showResult();
+});
+
+// ====== النتيجة ======
+function showResult(){
+  $("progress").style.width = "100%";
+  const score = answers.filter(a => a.isCorrect).length;
+  const timeouts = answers.filter(a => a.timeout).length;
+  const wrong = answers.length - score - timeouts;
+
+  let grade, msg, color;
+  if(score === 10){ grade = "ممتاز جداً 🏆"; msg = "علامة كاملة! أنت بطل حقيقي"; color = "#16a34a"; }
+  else if(score >= 8){ grade = "ممتاز 🌟"; msg = "أداء رائع، استمر على هذا المستوى"; color = "#22c55e"; }
+  else if(score >= 6){ grade = "جيد جداً 👍"; msg = "أداء جيد، ويمكنك أن تتحسن أكثر"; color = "#3b82f6"; }
+  else if(score >= 5){ grade = "مقبول 🙂"; msg = "لا بأس، راجع الأسئلة وحاول مرة أخرى"; color = "#f59e0b"; }
+  else { grade = "يحتاج إلى تحسين 📚"; msg = "لا تستسلم! راجع الإجابات وجرّب من جديد"; color = "#dc2626"; }
+
+  $("resTitle").textContent = `نتيجتك يا ${player}`;
+  $("scoreNum").textContent = score;
+  $("scoreCircle").style.background = color;
+  $("grade").textContent = grade;
+  $("grade").style.color = color;
+  $("msg").textContent = `${msg} — فئة: ${BANK[catKey].title}`;
+  $("sOk").textContent = score;
+  $("sBad").textContent = wrong;
+  $("sTime").textContent = timeouts;
+
+  const rv = $("review");
+  rv.innerHTML = "";
+  const mistakes = answers.filter(a => !a.isCorrect);
+  if(mistakes.length === 0){
+    rv.innerHTML = `<div class="perfect">🎉 لا توجد أخطاء لمراجعتها!</div>`;
+  } else {
+    const h = document.createElement("h3");
+    h.textContent = `📝 مراجعة الأخطاء (${mistakes.length})`;
+    rv.appendChild(h);
+    mistakes.forEach((m, i) => {
+      const d = document.createElement("div");
+      d.className = "rv";
+      const qEl = document.createElement("div"); qEl.className = "q"; qEl.textContent = `${i + 1}. ${m.q}`;
+      const aEl = document.createElement("div"); aEl.className = "a";
+      const y = document.createElement("span"); y.className = "y"; y.textContent = m.timeout ? "لم تُجب (انتهى الوقت)" : m.selected;
+      const c = document.createElement("span"); c.className = "c"; c.textContent = m.correct;
+      aEl.append("إجابتك: ", y, " — الصحيحة: ", c);
+      d.append(qEl, aEl);
+      rv.appendChild(d);
+    });
+  }
+  show("result");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("againBtn").addEventListener("click", () => startQuiz(catKey));
+$("homeBtn").addEventListener("click", () => show("start"));
+</script>
+</body>
+</html>
